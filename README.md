@@ -6,7 +6,7 @@ A public, AI-assisted educational implementation inspired by three academic fina
 
 ## Open the lab
 
-Download this repository and open `index.html` in a modern browser. No account, API keys, dependencies or server required. Change assumptions, inspect the calculations and export a scenario to CSV. All calculations run locally.
+Download this repository and open `index.html` in a modern browser. No account, API keys or dependencies required. If your browser blocks local script files, serve the directory with `python -m http.server 8000 --bind 127.0.0.1` and visit localhost:8000. Change assumptions, inspect the calculations and export a scenario to CSV. All calculations run locally.
 
 | Module | Analysis |
 | --- | --- |
@@ -22,7 +22,7 @@ Download this repository and open `index.html` in a modern browser. No account, 
 
 ## Reproducibility
 
-`models.js` contains pure calculation functions; `index.html` is the interactive client; `tests/models.test.cjs` covers reference calculations and validation. Run `node --test tests/models.test.cjs` (Node 22 recommended). See [methodology](docs/methodology.md) for conventions and limitations.
+`models.js` contains pure calculation functions; `index.html` is the interactive client; `tests/models.test.cjs` covers reference calculations and validation. Run `node --test tests/models.test.cjs` (Node 22 recommended). The release includes 16 calculation checks; GitHub Actions runs the suite on pushes and pull requests. See [methodology](docs/methodology.md) for conventions and limitations.
 
 ## Privacy and attribution
 

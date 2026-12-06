@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {npv,irr,payback,merger,dcf,maintenance}=require('../models.js');
+test("NPV reference",()=>assert.ok((()=>Math.abs(npv(.1,[-100,110]))<1e-9)()));
+test("IRR reference",()=>assert.ok((()=>Math.abs(irr([-100,110])-.1)<1e-9)()));
+test("IRR no return",()=>assert.ok((()=>irr([-100,0,0])===null)()));
+test("IRR mixed signs unsupported",()=>assert.ok((()=>irr([-100,200,-100])===null)()));
+test("Payback fractional",()=>assert.ok((()=>payback([-100,60,60])===1+40/60)()));
+test("No payback",()=>assert.ok((()=>payback([-100,20,20])===null)()));
+test("M&A expected offer",()=>assert.ok((()=>merger({cash:76,contingent:3,prob:.5,savings:10,tax:.25,integration:10,wacc:.1,ramp:.5}).expectedOffer===77.5)()));
+test("M&A synergy cash flow",()=>assert.ok((()=>merger({cash:76,contingent:3,prob:.5,savings:100,tax:.25,integration:20,wacc:.1,ramp:.5}).flows[1]===37.5)()));
+test("DCF perpetual flat cash flow",()=>assert.ok((()=>Math.abs(dcf({fcff:10,growth:0,wacc:.1,terminal:0,netDebt:20,shares:10,ebitda:15,multiple:8}).ev-100)<1e-8)()));
+test("DCF equity bridge",()=>assert.ok((()=>Math.abs(dcf({fcff:10,growth:0,wacc:.1,terminal:0,netDebt:20,shares:10,ebitda:15,multiple:8}).price-8)<1e-8)()));
+test("DCF peer price",()=>assert.ok((()=>dcf({fcff:10,growth:0,wacc:.1,terminal:0,netDebt:20,shares:10,ebitda:15,multiple:8}).peerPrice===10)()));
+test("Maintenance cash flows",()=>assert.ok((()=>maintenance({capex:100,savings:40,downtime:10,opex:20,growth:0,wacc:.1,salvage:5}).flows[5]===35)()));
+test("Maintenance zero-rate NPV",()=>assert.ok((()=>maintenance({capex:100,savings:40,downtime:10,opex:20,growth:0,wacc:0,salvage:5}).npv===55)()));
+test("Maintenance payback",()=>assert.ok((()=>Math.abs(maintenance({capex:100,savings:40,downtime:10,opex:20,growth:0,wacc:.1,salvage:5}).payback-100/30)<1e-8)()));
+test("Invalid DCF rejected",()=>assert.ok((()=>{try{dcf({fcff:10,growth:0,wacc:.02,terminal:.02,netDebt:0,shares:10,ebitda:15,multiple:8});return false}catch{return true}})()));
+test("Invalid probability rejected",()=>assert.ok((()=>{try{merger({cash:76,contingent:3,prob:1.1,savings:10,tax:.25,integration:10,wacc:.1,ramp:.5});return false}catch{return true}})()));
